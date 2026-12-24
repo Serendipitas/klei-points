@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科雷点别错过</title>
+<meta name="description" content="饥荒联机版科雷点 / 线轴领取提醒">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Titan+One&display=swap");
+/* ===== 科雷点别错过 · 独立站样式 =====
+   设计来源：Muse 空间版定版 UI（2026-12-24）
+   官方 Klei 橙白风：橙底 #F26522、白圆角卡、黑粗标题、底部松林剪影。
+   暗色模式跟随系统（prefers-color-scheme）。 */
+:root{
+  --orange:#f26522; --orange-dark:#d94f0e; --bg:#f26522;
+  --card:#fff; --card-2:#fafafa; --text:#1a1a1a; --muted:#6b6b6b;
+  --line:#eee; --chip:#f3f3f3; --grey:#8a8a8a; --warn:#e67e00; --danger:#d92d20;
+  --shadow:0 10px 30px rgba(0,0,0,.18); --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1c1410;--card:#2a2320;--card-2:#332b27;--text:#f5efe9;--muted:#b8a99c;
+        --line:#3d342e;--chip:#3a312b;--shadow:0 10px 30px rgba(0,0,0,.5)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  min-height:100vh;position:relative;padding:20px 14px 120px}
+/* 底部松林剪影：纯 SVG 自绘，不用游戏素材 */
+.forest{position:fixed;left:0;right:0;bottom:0;width:100%;height:110px;pointer-events:none;z-index:0;opacity:.28}
+.wrap{max-width:672px;margin:0 auto;position:relative;z-index:1}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 18px 18px}
+/* ---- 顶部状态区：整体居中 ---- */
+.head{text-align:center}
+.head-line{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.big-num{font-family:"Titan One",sans-serif;font-size:52px;line-height:1;color:var(--orange)}
+.head-unit{font-size:16px;font-weight:600}
+.head-detail{margin-top:6px;color:var(--muted);font-size:14px}
+.head-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--orange);color:var(--orange);
+  background:transparent;border-radius:999px;padding:9px 18px;font-size:15px;font-weight:600;
+  text-decoration:none;cursor:pointer}
+.pill:hover{background:var(--orange);color:#fff}
+.check-line{margin-top:10px;color:var(--muted);font-size:12.5px}
+/* ---- 奖励卡 ---- */
+.card{border:1px solid var(--line);background:var(--card-2);border-radius:16px;padding:14px;margin-top:14px}
+.card-head{display:flex;align-items:center;gap:8px}
+.badge{flex:none;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--orange);color:#fff}
+.badge.spools{background:#c0392b}.badge.event{background:#7d3c98}
+.badge.new{background:var(--warn)}
+.card-title{font-size:17px;font-weight:800;margin:0;overflow-wrap:anywhere} /* 自动换行，无省略号 */
+.amount{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:700;font-size:16px}
+.amount img{height:26px;width:auto}
+.note{margin:8px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.capsule{font-size:12.5px;border-radius:999px;padding:3px 10px;background:var(--chip);color:var(--grey);font-weight:600}
+.capsule.warn{color:var(--warn);background:rgba(230,126,0,.12)}
+.capsule.danger{color:var(--danger);background:rgba(217,45,32,.10)}
+.code{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.btns{margin-top:12px;display:grid;gap:8px}
+.btn-main{display:block;text-align:center;background:var(--orange);color:#fff;text-decoration:none;
+  font-size:16px;font-weight:700;border-radius:12px;padding:13px;border:0;cursor:pointer;width:100%}
+.btn-main:hover{background:var(--orange-dark)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-sub{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;
+  padding:10px;font-size:14.5px;cursor:pointer}
+.btn-sub:hover{border-color:var(--orange);color:var(--orange)}
+/* ---- 折叠组 ---- */
+.group{margin-top:14px}
+.group>summary{cursor:pointer;list-style:none;background:var(--chip);border-radius:12px;
+  padding:12px 14px;font-weight:700;display:flex;justify-content:space-between}
+.group>summary::-webkit-details-marker{display:none}
+/* ---- 手动添加 ---- */
+.add-box{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.add-box h2{font-size:15px;margin:0 0 10px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--text);font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--danger);font-size:13px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;
+  padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+@media (max-width:480px){.big-num{font-size:44px}.panel{padding:18px 13px 14px}.grid2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<!-- 松林剪影（两层深度） -->
+<svg class="forest" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#7a2d05" d="M0 110 L0 78 L40 78 L60 34 L80 78 L130 78 L155 22 L180 78 L240 78 L262 40 L284 78 L350 78 L378 16 L406 78 L470 78 L492 38 L514 78 L580 78 L606 26 L632 78 L700 78 L724 42 L748 78 L820 78 L848 18 L876 78 L940 78 L964 36 L988 78 L1050 78 L1076 28 L1102 78 L1200 78 L1200 110 Z"/>
+</svg>
+<main class="wrap"><section class="panel" aria-label="科雷点领取列表">
+  <div class="head">
+    <div class="head-line" id="headLine" aria-live="polite"></div>
+    <div class="head-detail" id="headDetail"></div>
+    <div class="head-btns">
+      <a class="pill" href="https://accounts.klei.com/account/rewards" target="_blank" rel="noopener noreferrer">打开 Klei 奖励页 ↗</a>
+      <button class="pill" id="toggleAdd" type="button" aria-expanded="false">手动添加</button>
+    </div>
+    <div class="check-line" id="checkLine">每天上午自动检查新链接（GitHub Actions）</div>
+  </div>
+  <div id="pending"></div>
+  <details class="group" id="claimedGroup"><summary><span>已领取</span><span id="claimedCount"></span></summary><div id="claimed"></div></details>
+  <details class="group" id="expiredGroup"><summary><span>已过期</span><span id="expiredCount"></span></summary><div id="expired"></div></details>
+  <form class="add-box" id="addForm" hidden>
+    <h2>手动添加一条链接</h2>
+    <div class="field"><label for="fUrl">链接或链接码 *</label>
+      <input id="fUrl" required placeholder="https://accounts.klei.com/link/xxx 或只填 xxx" autocomplete="off"></div>
+    <div class="field"><label for="fTitle">标题</label>
+      <input id="fTitle" placeholder="不填则用链接码" autocomplete="off"></div>
+    <div class="grid2">
+      <div class="field"><label for="fKind">类型</label>
+        <select id="fKind"><option value="points">科雷点</option><option value="spools">线轴</option><option value="event">活动</option></select></div>
+      <div class="field"><label for="fAmount">数量</label>
+        <input id="fAmount" type="number" min="0" step="1" placeholder="如 1000"></div>
+    </div>
+    <div class="field"><label for="fDeadline">截止日期（可选）</label>
+      <input id="fDeadline" type="date"></div>
+    <div class="err" id="addErr" role="alert"></div>
+    <button class="btn-main" type="submit">添加</button>
+  </form>
+</section></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= 科雷点别错过 · 独立站逻辑 =================
+   数据流：
+   1) data/rewards.json 是种子数据（GitHub Actions 每日往里追加新链接）。
+   2) 领取/过期状态与手动添加的条目存浏览器 localStorage，覆盖种子状态。
+      换设备不共享（已知局限，见 README）。
+   3) 到期自动过期：deadlineDate 已过且未领取 => 已过期（计算得出，不落库）。
+   安全：所有文本渲染前转义；URL 只允许 https 且域名为 klei.com 或其子域。 */
+
+const LS_KEY = "klei-rewards-state-v1";           // 带版本号，结构变更时升级
+const ALLOWED_HOST = /(^|\.)klei\.com$/i;          // 域名白名单
+
+/* ---------- 安全工具 ---------- */
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+/** 只放行 https + klei.com 域名，其余返回 null（防 javascript: 与钓鱼链接）。 */
+function safeUrl(u){
+  try{const x=new URL(String(u));return (x.protocol==="https:"&&ALLOWED_HOST.test(x.hostname))?x.href:null}
+  catch{return null}
+}
+/** 从完整链接或裸链接码解析 code；非法返回 null。 */
+function parseCode(input){
+  const s=String(input||"").trim(); if(!s) return null;
+  const m=s.match(/accounts\.klei\.com\/link\/([A-Za-z0-9][A-Za-z0-9\-_]{2,80})/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9][A-Za-z0-9\-_]{2,80}$/.test(s)) return s;   // 裸链接码
+  return null;
+}
+
+/* ---------- 状态存取 ---------- */
+function loadState(){
+  try{const raw=localStorage.getItem(LS_KEY);const st=raw?JSON.parse(raw):null;
+    if(st&&st.version===1) return {version:1,overrides:st.overrides||{},custom:Array.isArray(st.custom)?st.custom:[]};
+  }catch(e){/* 损坏则重置，不让页面崩 */}
+  return {version:1,overrides:{},custom:[]};
+}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("保存失败：浏览器存储不可用")}}
+let state=loadState();
+let seed=[];   // rewards.json 原始条目
+
+/** 合并种子 + 手动添加，并应用 localStorage 覆盖状态。 */
+function mergedRewards(){
+  const byCode=new Map();
+  for(const r of [...seed,...state.custom]) if(r&&r.code) byCode.set(r.code,{...r});
+  for(const [code,ov] of Object.entries(state.overrides)){
+    const r=byCode.get(code); if(r) Object.assign(r,ov);
+  }
+  return [...byCode.values()];
+}
+/** 是否已过期：手动/种子标记，或截止日已过且未领取。 */
+function isExpired(r,today){
+  if(r.claimed) return false;
+  if(r.expired) return true;
+  return !!(r.deadlineDate && r.deadlineDate < today);
+}
+function todayStr(){const d=new Date();return d.toISOString().slice(0,10)}
+function daysLeft(deadline,today){
+  return Math.round((Date.parse(deadline+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/864e5);
+}
+
+/* ---------- 排序（与空间版一致） ---------- */
+function sortPending(a,b){           // 截止日升序，无截止靠后，同组新发现靠前
+  if(a.deadlineDate&&b.deadlineDate) return a.deadlineDate<b.deadlineDate?-1:1;
+  if(a.deadlineDate) return -1; if(b.deadlineDate) return 1;
+  return String(b.discoveredAt||"").localeCompare(String(a.discoveredAt||""));
+}
+function sortClaimed(a,b){           // 最近领取在最上面
+  return String(b.claimedAt||"").localeCompare(String(a.claimedAt||""));
+}
+
+/* ---------- 渲染 ---------- */
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1800)}
+
+function badgeHtml(r){
+  if(r.kind==="event") return '<span class="badge event">活动</span>';
+  if(r.kind==="spools") return '<span class="badge spools">线轴</span>';
+  return '<span class="badge">科雷点</span>';
+}
+function amountHtml(r){
+  if(r.kind==="event"||r.amount==null) return "";
+  const icon=r.kind==="spools"?"https://accounts.klei.com/assets/images/ic-spool.png":"https://accounts.klei.com/assets/images/ic-pts.png";
+  const unit=r.kind==="spools"?"线轴":"科雷点";
+  return `<div class="amount"><img src="${icon}" alt="" aria-hidden="true">${Number(r.amount).toLocaleString()} ${unit}</div>`;
+}
+function capsuleHtml(r,today){
+  if(!r.deadlineDate) return "";
+  const left=daysLeft(r.deadlineDate,today);
+  const d=r.deadlineDate.slice(5).replace("-","月")+"日截止";
+  if(left<0) return `<span class="capsule danger">${d} · 已超时</span>`;
+  const cls=left<=3?"danger":left<=7?"warn":"";
+  return `<span class="capsule ${cls}">${d} · 还剩 ${left} 天</span>`;
+}
+function cardHtml(r,today,group){
+  const url=safeUrl(r.url);
+  const isNew=r.discoveredAt && daysLeft(today,r.discoveredAt)>=0 && daysLeft(today,r.discoveredAt)<=7 && group==="pending";
+  const mainBtn = group==="expired" ? "" :
+    (url?`<a class="btn-main" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="去领取 ${escapeHtml(r.title)}">去领取</a>`:"");
+  const toggleBtn = group==="pending"
+    ? `<button class="btn-sub" data-act="claim" data-code="${escapeHtml(r.code)}">标记已领</button>`
+    : `<button class="btn-sub" data-act="restore" data-code="${escapeHtml(r.code)}">恢复未领</button>`;
+  return `<article class="card">
+    <div class="card-head">${badgeHtml(r)}<h3 class="card-title">${escapeHtml(r.title)}</h3>${isNew?'<span class="badge new">新</span>':""}</div>
+    ${amountHtml(r)}
+    ${r.note?`<p class="note">${escapeHtml(r.note)}</p>`:""}
+    <div class="meta">${capsuleHtml(r,today)}<span class="code">${escapeHtml(r.code)}</span></div>
+    <div class="btns">${mainBtn}<div class="btn-row">
+      <button class="btn-sub" data-act="copy" data-code="${escapeHtml(r.code)}" aria-label="复制 ${escapeHtml(r.title)} 的链接">复制链接</button>
+      ${toggleBtn}</div></div></article>`;
+}
+function render(){
+  const today=todayStr(), all=mergedRewards();
+  const pending=all.filter(r=>!r.claimed&&!isExpired(r,today)).sort(sortPending);
+  const claimed=all.filter(r=>r.claimed).sort(sortClaimed);
+  const expired=all.filter(r=>isExpired(r,today));
+  // 顶部：大数字 = 待领取条数；活动单独标注；最近截止日
+  const events=pending.filter(r=>r.kind==="event").length;
+  const pts=pending.filter(r=>r.kind==="points").reduce((s,r)=>s+(+r.amount||0),0);
+  const spools=pending.filter(r=>r.kind==="spools").reduce((s,r)=>s+(+r.amount||0),0);
+  const nearest=pending.find(r=>r.deadlineDate);
+  $("headLine").innerHTML=
+    `<span class="big-num">${pending.length}</span><span class="head-unit">条${events?`活动`:""} 🎁待领取${nearest?` · ${nearest.deadlineDate.slice(5).replace("-","月")}日截止`:""}</span>`;
+  const parts=[];
+  if(pts) parts.push(`${pts.toLocaleString()} 科雷点`);
+  if(spools) parts.push(`${spools.toLocaleString()} 线轴`);
+  if(events) parts.push(`${events} 条活动`);
+  $("headDetail").textContent=parts.join(" · ")||"暂时没有待领取的，新的会自动出现在这里";
+  $("pending").innerHTML=pending.map(r=>cardHtml(r,today,"pending")).join("");
+  $("claimed").innerHTML=claimed.map(r=>cardHtml(r,today,"claimed")).join("");
+  $("expired").innerHTML=expired.map(r=>cardHtml(r,today,"expired")).join("");
+  $("claimedCount").textContent=claimed.length+" 条";
+  $("expiredCount").textContent=expired.length+" 条";
+}
+
+/* ---------- 交互（事件委托） ---------- */
+document.addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-act]"); if(!btn) return;
+  const code=btn.dataset.code, act=btn.dataset.act;
+  const r=mergedRewards().find(x=>x.code===code); if(!r) return;
+  if(act==="copy"){
+    const url=safeUrl(r.url)||r.url;
+    try{await navigator.clipboard.writeText(url);toast("链接已复制")}
+    catch{prompt("复制这个链接：",url)}           // 剪贴板不可用时兜底
+  }else if(act==="claim"){
+    state.overrides[code]={...(state.overrides[code]||{}),claimed:true,claimedAt:new Date().toISOString(),expired:false};
+    saveState();render();toast("已标记领取 🎉");
+  }else if(act==="restore"){
+    state.overrides[code]={...(state.overrides[code]||{}),claimed:false,claimedAt:null,expired:false};
+    saveState();render();toast("已恢复未领");
+  }
+});
+$("toggleAdd").addEventListener("click",()=>{
+  const f=$("addForm"),open=f.hidden; f.hidden=!open;
+  $("toggleAdd").setAttribute("aria-expanded",String(open));
+  if(open) $("fUrl").focus();
+});
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const raw=$("fUrl").value.trim(), err=$("addErr"); err.textContent="";
+  // 活动链接（非 link/ 形式）也允许，但必须过域名白名单
+  let code=parseCode(raw), url=null;
+  if(code) url="https://accounts.klei.com/link/"+code;
+  else if(safeUrl(raw)){url=safeUrl(raw);code="custom-"+Date.now();}
+  else{err.textContent="链接不合法：只接受 klei.com 域名链接或链接码";return}
+  if(mergedRewards().some(r=>r.code===code)){err.textContent="这条已经在列表里了";return}
+  const amount=$("fAmount").value===""?null:Math.max(0,parseInt($("fAmount").value,10)||0);
+  state.custom.push({code,url,title:$("fTitle").value.trim()||code,
+    kind:$("fKind").value,amount,note:"",source:"手动添加",
+    discoveredAt:todayStr(),deadlineDate:$("fDeadline").value||null,
+    claimed:false,claimedAt:null,expired:false});
+  saveState();e.target.reset();$("addForm").hidden=true;render();toast("已添加");
+});
+
+/* ---------- 启动：拉种子数据（相对路径，适配 GitHub Pages 子路径） ---------- */
+fetch("data/rewards.json",{cache:"no-cache"})
+  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(d=>{seed=Array.isArray(d.rewards)?d.rewards:[];
+    if(d.updatedAt) $("checkLine").textContent=`每天上午自动检查新链接 · 数据更新于 ${d.updatedAt}`;
+    render();})
+  .catch(()=>{ // file:// 直接打开时 fetch 会失败，给出明确提示而非白屏
+    $("headDetail").textContent="数据加载失败：请通过网页服务器打开（本地预览见 README），不要直接双击文件。";
+    render();});
+</script>
+</body>
+</html>
