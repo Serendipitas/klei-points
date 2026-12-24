@@ -1,0 +1,29 @@
+name: 每日检查科雷点新链接
+on:
+  schedule:
+    - cron: "5 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: klei-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+      - name: 运行检查脚本
+        run: python3 scripts/check_rewards.py
+      - name: 有新增才提交
+        run: |
+          if git diff --quiet -- data/rewards.json; then
+            echo "没有新链接，不提交。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rewards.json
+          git commit -m "科雷点：新增奖励链接 $(date -u +%F)"
+          git push
