@@ -181,6 +181,12 @@ def default_sources() -> list[dict]:
         # 社区汇总的当前有效链接表（只列现行链接，不含历史过期码）
         {"name": "GameMall 当前奖励汇总", "type": "html",
          "url": "https://www.gamemall.org/en/games/wiki-library/dont-starve/klei-rewards-f03ab8604741"},
+        # Steam 社区指南（只列当前有效链接的那份；另一份混有上百条历史过期码，不接）
+        {"name": "Steam 社区指南·当前链接", "type": "html",
+         "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2815985329"},
+        # 巴哈姆特饥荒版（本地实测 403，Actions 环境可能可达，抓不到自动跳过）
+        {"name": "巴哈姆特饥荒版", "type": "html",
+         "url": "https://forum.gamer.com.tw/B.php?bsn=23632"},
     ]
 
 
