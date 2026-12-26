@@ -42,12 +42,16 @@ TIMEOUT = 20  # 秒；单来源超时不拖垮整轮
 # ---------------------------------------------------------------------------
 # Klei 链接形如 https://accounts.klei.com/link/HappyHolidays2026
 # code 字符集：字母数字、连字符、下划线；也可能是 UUID（36 位含连字符）。
+# 注意：klei.gg/<code> 是营销短链（跳 Steam 特卖/商店），不是奖励链接，不能抓
 LINK_RE = re.compile(r"accounts\.klei\.com/link/([A-Za-z0-9][A-Za-z0-9\-_]{2,80})")
 CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\-_]{2,80}$")
 # 占位符/示例/截断残留：这些不是真 code
 BAD_CODES = {
     "xxx", "xxxx", "code", "yourcode", "example", "placeholder",
     "link", "reward", "rewards", "null", "undefined", "test",
+    # klei.gg 短链里的非奖励路径
+    "currentupdate", "discord", "twitter", "youtube", "twitch",
+    "steam", "newsletter", "shop", "store", "support", "forums",
 }
 # 形如 "abc..." 的截断、纯数字短串、连续重复字符，多为误抓
 def is_valid_code(code: str) -> bool:
@@ -166,6 +170,9 @@ def default_sources() -> list[dict]:
          "url": "https://www.reddit.com/r/dontstarve/search.json?q=klei%20points%20link&restrict_sr=1&sort=new&limit=25"},
         {"name": "Reddit r/dontstarve 新帖", "type": "reddit",
          "url": "https://www.reddit.com/r/dontstarve/new.json?limit=25"},
+        # Klei 官方 Bluesky（公开 API，无需登录）：特卖类奖励常只发在这里的 klei.gg 短链
+        {"name": "Klei 官方 Bluesky", "type": "html",
+         "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kleientertainment.bsky.social&limit=50"},
     ]
 
 
