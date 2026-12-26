@@ -49,9 +49,6 @@ CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\-_]{2,80}$")
 BAD_CODES = {
     "xxx", "xxxx", "code", "yourcode", "example", "placeholder",
     "link", "reward", "rewards", "null", "undefined", "test",
-    # klei.gg 短链里的非奖励路径
-    "currentupdate", "discord", "twitter", "youtube", "twitch",
-    "steam", "newsletter", "shop", "store", "support", "forums",
 }
 # 形如 "abc..." 的截断、纯数字短串、连续重复字符，多为误抓
 def is_valid_code(code: str) -> bool:
@@ -227,15 +224,6 @@ def source_text(src: dict) -> str:
             items = [i for i in items if _is_recent(i.get("date"))]
             log(f"  Steam 新闻最近 {RECENT_DAYS} 天内 {len(items)} 条")
             return "\n".join(f"{i.get('title','')}\n{i.get('contents','')}" for i in items)
-        if kind == "reddit":
-            posts = json.loads(raw).get("data", {}).get("children", [])
-            parts = []
-            for p in posts:
-                d = p.get("data", {})
-                if not _is_recent(d.get("created_utc")):
-                    continue
-                parts.append(f"{d.get('title','')}\n{d.get('selftext','')}\n{d.get('url','')}")
-            return "\n".join(parts)
     except Exception as e:
         log(f"  ! {src.get('name')} 解析失败：{e}（按原文提取）")
     return raw
