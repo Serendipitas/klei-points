@@ -1,6 +1,62 @@
 {
   "rewards": [
     {
+      "code": "AdventCalendar2026",
+      "title": "AdventCalendar2026",
+      "kind": "points",
+      "amount": null,
+      "url": "https://accounts.klei.com/link/AdventCalendar2026",
+      "note": "",
+      "source": "巴哈姆特饥荒版",
+      "discoveredAt": "2026-12-26",
+      "deadlineDate": null,
+      "claimed": false,
+      "claimedAt": null,
+      "expired": false
+    },
+    {
+      "code": "BlightsOut",
+      "title": "BlightsOut",
+      "kind": "points",
+      "amount": null,
+      "url": "https://accounts.klei.com/link/BlightsOut",
+      "note": "",
+      "source": "巴哈姆特饥荒版",
+      "discoveredAt": "2026-12-26",
+      "deadlineDate": null,
+      "claimed": false,
+      "claimedAt": null,
+      "expired": false
+    },
+    {
+      "code": "AutumnSale2026",
+      "title": "AutumnSale2026",
+      "kind": "points",
+      "amount": null,
+      "url": "https://accounts.klei.com/link/AutumnSale2026",
+      "note": "",
+      "source": "巴哈姆特饥荒版",
+      "discoveredAt": "2026-12-26",
+      "deadlineDate": null,
+      "claimed": false,
+      "claimedAt": null,
+      "expired": false
+    },
+    {
+      "code": "PuttPuttPoints",
+      "title": "PuttPuttPoints",
+      "kind": "points",
+      "amount": null,
+      "url": "https://accounts.klei.com/link/PuttPuttPoints",
+      "note": "",
+      "source": "巴哈姆特饥荒版",
+      "discoveredAt": "2026-12-26",
+      "deadlineDate": null,
+      "claimed": false,
+      "claimedAt": null,
+      "expired": false
+    },
+    {
       "amount": 750,
       "claimed": false,
       "claimedAt": null,
