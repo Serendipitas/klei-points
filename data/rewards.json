@@ -7,9 +7,9 @@
       "code": "BeachMaxxing",
       "deadlineDate": null,
       "discoveredAt": "2026-12-26",
-      "expired": false,
+      "expired": true,
       "kind": "points",
-      "note": "2026年8月通讯礼，此前漏收",
+      "note": "2026年8月通讯礼，2026-12-26 实测已过期",
       "source": "社区汇总",
       "title": "夏日通讯礼",
       "url": "https://accounts.klei.com/link/BeachMaxxing"
