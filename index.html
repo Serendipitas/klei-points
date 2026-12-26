@@ -101,7 +101,7 @@ body{background:var(--bg);color:var(--text);
       <button class="pill" id="toggleAdd" type="button" aria-expanded="false">手动添加</button>
       <a class="pill" href="https://github.com/Serendipitas/klei-points/actions/workflows/check.yml" target="_blank" rel="noopener noreferrer">立即检查新链接</a>
     </div>
-    <div class="check-line" id="checkLine">每天上午自动检查新链接（GitHub Actions）</div>
+    <div class="check-line" id="checkLine">每 6 小时自动检查新链接（GitHub Actions）</div>
   </div>
   <div id="pending"></div>
   <details class="group" id="claimedGroup"><summary><span>已领取</span><span id="claimedCount"></span></summary><div id="claimed"></div></details>
@@ -304,7 +304,7 @@ $("addForm").addEventListener("submit",e=>{
 fetch("data/rewards.json",{cache:"no-cache"})
   .then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
   .then(d=>{seed=Array.isArray(d.rewards)?d.rewards:[];
-    if(d.updatedAt) $("checkLine").textContent=`每天上午自动检查新链接 · 数据更新于 ${d.updatedAt}`;
+    if(d.updatedAt) $("checkLine").textContent=`每 6 小时自动检查新链接 · 数据更新于 ${d.updatedAt}`;
     render();})
   .catch(()=>{ // file:// 直接打开时 fetch 会失败，给出明确提示而非白屏
     $("headDetail").textContent="数据加载失败：请通过网页服务器打开（本地预览见 README），不要直接双击文件。";
