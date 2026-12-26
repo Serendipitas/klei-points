@@ -2,6 +2,20 @@
   "rewards": [
     {
       "amount": 750,
+      "claimed": false,
+      "claimedAt": null,
+      "code": "BeachMaxxing",
+      "deadlineDate": null,
+      "discoveredAt": "2026-12-26",
+      "expired": false,
+      "kind": "points",
+      "note": "2026年8月通讯礼，此前漏收",
+      "source": "社区汇总",
+      "title": "夏日通讯礼",
+      "url": "https://accounts.klei.com/link/BeachMaxxing"
+    },
+    {
+      "amount": 750,
       "claimed": true,
       "claimedAt": "2026-12-26T11:11:00+08:00",
       "code": "WinterSale2026",

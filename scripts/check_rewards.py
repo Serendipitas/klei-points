@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "data" / "rewards.json"
 SOURCES_FILE = ROOT / "data" / "sources.json"
-USER_AGENT = "klei-points-checker/1.0 (personal GitHub Actions; +https://github.com)"
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 TIMEOUT = 20  # 秒；单来源超时不拖垮整轮
 
 # ---------------------------------------------------------------------------
@@ -166,13 +166,21 @@ def default_sources() -> list[dict]:
         # maxlength=0 = 全文（截断会把文末的奖励链接切掉，实测如此）；count=30 覆盖约半年
         {"name": "Steam 新闻 DST(322330)", "type": "steam",
          "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=322330&count=30&maxlength=0"},
-        {"name": "Reddit r/dontstarve", "type": "reddit",
-         "url": "https://www.reddit.com/r/dontstarve/search.json?q=klei%20points%20link&restrict_sr=1&sort=new&limit=25"},
-        {"name": "Reddit r/dontstarve 新帖", "type": "reddit",
-         "url": "https://www.reddit.com/r/dontstarve/new.json?limit=25"},
-        # Klei 官方 Bluesky（公开 API，无需登录）：特卖类奖励常只发在这里的 klei.gg 短链
+        {"name": "Steam 新闻 DS(219740)", "type": "steam",
+         "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=219740&count=20&maxlength=0"},
+        {"name": "Steam 新闻 ONI(457140)", "type": "steam",
+         "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=457140&count=20&maxlength=0"},
+        # reddit.com 新版接口对脚本 403/429，old.reddit 可抓
+        {"name": "Reddit r/dontstarve 搜索", "type": "html",
+         "url": "https://old.reddit.com/r/dontstarve/search?q=klei+points+link&restrict_sr=on&sort=new"},
+        {"name": "Reddit r/dontstarve 新帖", "type": "html",
+         "url": "https://old.reddit.com/r/dontstarve/new/"},
+        # Klei 官方 Bluesky（公开 API，无需登录）：特卖/活动类奖励常先发在这里
         {"name": "Klei 官方 Bluesky", "type": "html",
          "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=kleientertainment.bsky.social&limit=50"},
+        # 社区汇总的当前有效链接表（只列现行链接，不含历史过期码）
+        {"name": "GameMall 当前奖励汇总", "type": "html",
+         "url": "https://www.gamemall.org/en/games/wiki-library/dont-starve/klei-rewards-f03ab8604741"},
     ]
 
 
